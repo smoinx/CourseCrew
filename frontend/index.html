@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#20203a">
+  <title>CourseCrew</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script type="module" src="/js/app.js"></script>
+</head>
+<body>
+  <div id="login" class="login-layout" hidden>
+    <div class="login-intro">
+      <div class="brand"><span class="brand-mark">▤</span> CourseCrew</div>
+      <div><div class="intro-rule"></div><h1>Coursework,<br> in one place.</h1><p>Manage assignments, claim team tasks, and keep track of what’s due.</p></div>
+    </div>
+    <main class="login-main">
+      <form id="login-form" class="login-form">
+        <h2>Sign in</h2>
+        <p>Use your teacher or student account.</p>
+        <label>Email<input name="email" type="email" autocomplete="username" required></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+        <button class="primary" type="submit">Sign in</button>
+        <p id="login-error" class="error" role="alert" hidden></p>
+        <details class="demo-accounts"><summary>Demo accounts</summary>
+          <div class="account-buttons">
+            <button type="button" data-email="teacher@lab.test">Teacher</button>
+            <button type="button" data-email="ayesha@lab.test">Ayesha</button>
+            <button type="button" data-email="bilal@lab.test">Bilal</button>
+          </div>
+          <small>Use your existing demo password or check backend/.env for a fresh setup.</small>
+        </details>
+        <a data-download-project class="download-link" href="/download" hidden>Download project ZIP</a>
+      </form>
+    </main>
+  </div>
+
+  <div id="workspace" class="workspace" hidden>
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">▤</span> CourseCrew</div>
+      <nav aria-label="Workspace">
+        <button data-view="board"><span aria-hidden="true">▦</span> Assignments</button>
+        <button data-view="mine"><span aria-hidden="true">◫</span> My Tasks</button>
+        <button data-view="report"><span aria-hidden="true">▥</span> Reports</button>
+        <button data-view="demo"><span aria-hidden="true">◇</span> Database Demo</button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="profile"><span id="avatar" class="avatar"></span><div><strong id="user-name"></strong><small id="user-role"></small></div></div>
+        <div class="sidebar-links"><button id="logout" class="quiet">Sign out</button><a href="/download" class="sidebar-download" data-download-project hidden>Download ZIP</a></div>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar"><span id="breadcrumb"></span><span id="database-status" class="db-status">Checking database</span></header>
+      <div id="page" class="page"></div>
+    </main>
+  </div>
+
+  <div id="notice" class="notice" role="status" hidden></div>
+
+  <dialog id="editor">
+    <form id="editor-form">
+      <div class="dialog-head"><h2 id="editor-title"></h2><button id="close-editor" type="button" class="icon-button" aria-label="Close">×</button></div>
+      <label>Title<input name="title" maxlength="120" required></label>
+      <label id="description-field">Description<textarea name="description" maxlength="600" rows="4"></textarea></label>
+      <div id="task-fields" class="field-row">
+        <label>Due date<input name="dueDate" type="date"></label>
+        <label>Estimated hours<input name="estimatedHours" type="number" min="1" max="20" step="1"></label>
+      </div>
+      <p id="editor-error" class="error" role="alert" hidden></p>
+      <div class="dialog-actions"><button id="cancel-editor" type="button">Cancel</button><button type="submit" class="primary">Save</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
