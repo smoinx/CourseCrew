@@ -1,0 +1,47 @@
+# CourseCrew
+
+CourseCrew is a team assignment and task tracker for an ADBMS MongoDB lab. Teachers create assignments and tasks, and students claim and complete a task. The browser and MongoDB Compass read changes from the same database.
+
+## Run from VS Code on Windows
+
+1. Install Node.js 22.9 or newer, MongoDB Community Server, MongoDB Compass, and VS Code. Git is needed to inspect the branch history.
+2. Extract the whole ZIP to a separate folder on D: and open `CourseCrew-Lab` using **File → Open Folder**. Stop the old CourseCrew server if it is already using port 3000.
+3. Open **Run and Debug**, select **CourseCrew**, then press **F5**. VS Code installs dependencies, starts or reuses the local replica set, seeds the sample data, and launches the Express server. Open `http://127.0.0.1:3000` if the browser does not open automatically.
+4. In **Demo accounts**, select Teacher, Ayesha or Bilal and enter the demo password. For newly seeded accounts, it is the `DEMO_PASSWORD` in `backend/.env`. If the same MongoDB database already had CourseCrew demo accounts, use their existing password. Seeding preserves existing accounts and tasks.
+
+The VS Code Explorer shows `frontend/`, `backend/` and `database/`. The checked-out Git branch is `main`, which contains the complete app. The `database`, `backend` and `frontend` branches mark the corresponding source checkpoints. Use **Source Control** or `git branch -v` to show the branches, and `git log --oneline --all --decorate` to show their order.
+
+### VS Code terminal or Windows launcher
+
+In the VS Code terminal at the project root:
+
+```powershell
+Set-Location backend
+npm.cmd ci
+npm.cmd run dev
+```
+
+The optional `Start-CourseCrew.cmd` in the project root runs the same flow. Keep the launcher or terminal open. On subsequent runs, with the local replica set already running, `npm.cmd start` starts only the web server.
+
+A fresh local installation uses MongoDB port 27018 and the data directory `D:\ADBMS\mongo-data` on Windows. The launcher detects common MongoDB installation locations. For a custom install, set `MONGODB_EXECUTABLE` to the full `mongod.exe` path in the launch terminal. Existing `backend/.env` values are kept. For a different MongoDB instance or Atlas, set `MONGODB_URI`, `MONGODB_DB`, and `DEMO_PASSWORD` in that file before running setup. The manual commands are `npm.cmd run mongo:init` for a local replica set, `npm.cmd run seed`, and `npm.cmd start` from `backend/`.
+
+## MongoDB Compass
+
+1. Paste `MONGODB_URI` from `backend/.env` into **Add New Connection** in Compass. The default is `mongodb://127.0.0.1:27018/?directConnection=true&replicaSet=rs0`.
+2. Open `assignment_lab` (or the database specified in `backend/.env`), then open `tasks` → **Documents**.
+3. Create `Compass Demo Task` in CourseCrew. Filter in Compass with `{ "title": "Compass Demo Task" }` and click **Find**. Edit the task in CourseCrew and click **Refresh** in Compass to see the new value.
+
+## Source structure and demo order
+
+| Feature | Source | What to show |
+| --- | --- | --- |
+| Validation | `database/schema/validators.js` | **Database Demo → Test validation** rejects a task whose estimate is zero. |
+| Indexes | `database/indexes/indexes.js` | Compass → `tasks` → **Indexes** lists a single-field index and a compound index. |
+| Query optimization | `database/queries/explain.js` | **Compare index** shows execution statistics before and after indexing a temporary collection. |
+| Aggregation | `database/queries/report.js` | **Reports** displays completion counts per student using match, group, sort and lookup stages. |
+| Transaction | `backend/controllers/tasks.js`, `backend/controllers/demo.js` | **Test rollback** aborts a claim after the activity insert fails. The task remains open. |
+| Concurrency | `backend/controllers/tasks.js` | Two separate student browser sessions try to claim the same open task. One claim wins. |
+| Access control | `backend/middleware/auth.js`, `backend/routes/api.js` | Teachers can create and edit. Students can claim an open task and complete their own tasks. |
+| Large data | `database/seed/seed.js`, `database/queries/task-list.js` | **Practice Task Archive** shows 10,000 documents, 20 per page. The API projects only the listed task fields. |
+
+`frontend/js/api.js` contains browser fetch calls. `frontend/js/app.js` coordinates the screens, with view rendering and the form editor in neighboring modules. Express serves this frontend and the API from the same port. Keep the local `.env` file private.
