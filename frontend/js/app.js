@@ -24,6 +24,7 @@ async function openWorkspace(user) {
   $('#avatar').textContent = user.name.split(' ').map(part => part[0]).slice(0, 2).join('');
   const teacher = user.role === 'teacher';
   $('[data-view="mine"]').hidden = teacher;
+  $('#open-ask-tasks').hidden = teacher;
   $('[data-view="report"]').hidden = !teacher;
   $('[data-view="demo"]').hidden = !teacher;
   await render();
@@ -218,6 +219,13 @@ for (const button of document.querySelectorAll('[data-view]')) {
     render();
   });
 }
+
+$('#open-ask-tasks').addEventListener('click', async () => {
+  state.view = 'mine';
+  state.page = 1;
+  await render();
+  $('#task-question')?.focus();
+});
 
 showDatabaseStatus();
 api('/me').then(openWorkspace).catch(showLogin);

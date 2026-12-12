@@ -95,7 +95,7 @@ const askFilterLabels = {
 function askTaskPanel() {
   return `<section class="panel ask-panel" aria-labelledby="ask-heading">
     <h2 id="ask-heading">Ask My Tasks</h2>
-    <p>Ask about your assigned tasks in active assignments.</p>
+    <p>Ask AI about your assigned tasks in active assignments.</p>
     <form id="ask-task-form">
       <label for="task-question">Your question</label>
       <div class="ask-controls">
