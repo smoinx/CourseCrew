@@ -5,8 +5,8 @@ CourseCrew is a team assignment and task tracker for an ADBMS MongoDB lab. Teach
 ## Run from VS Code on Windows
 
 1. Install Node.js 22.9 or newer, MongoDB Community Server, MongoDB Compass, and VS Code. Git is needed to inspect the branch history.
-2. Extract the whole ZIP to a separate folder on D: and open `CourseCrew-Lab` using **File → Open Folder**. Stop the old CourseCrew server if it is already using port 3000.
-3. Open **Run and Debug**, select **CourseCrew**, then press **F5**. VS Code installs dependencies, starts or reuses the local replica set, seeds the sample data, and launches the Express server. Open `http://127.0.0.1:3000` if the browser does not open automatically.
+2. Extract the whole ZIP to a separate folder on D: and open `CourseCrew-Lab` using **File → Open Folder**. Use the new folder as the VS Code workspace root.
+3. Open **Run and Debug**, select **CourseCrew**, then press **F5**. The launch installs dependencies on the first run, starts or reuses the local replica set, seeds the sample data, and starts the Express server. It normally opens port 3000 and picks a free port if that port is busy. If the browser does not open automatically, use the CourseCrew URL printed in the Debug Console.
 4. In **Demo accounts**, select Teacher, Ayesha or Bilal and enter the demo password. For newly seeded accounts, it is the `DEMO_PASSWORD` in `backend/.env`. If the same MongoDB database already had CourseCrew demo accounts, use their existing password. Seeding preserves existing accounts and tasks.
 
 The VS Code Explorer shows `frontend/`, `backend/` and `database/`. The checked-out Git branch is `main`, which contains the complete app. The `database`, `backend` and `frontend` branches mark the corresponding source checkpoints. Use **Source Control** or `git branch -v` to show the branches, and `git log --oneline --all --decorate` to show their order.
@@ -17,11 +17,10 @@ In the VS Code terminal at the project root:
 
 ```powershell
 Set-Location backend
-npm.cmd ci
 npm.cmd run dev
 ```
 
-The optional `Start-CourseCrew.cmd` in the project root runs the same flow. Keep the launcher or terminal open. On subsequent runs, with the local replica set already running, `npm.cmd start` starts only the web server.
+The optional `Start-CourseCrew.cmd` in the project root runs the same startup flow. On the first run, npm needs access to its registry to install dependencies. Keep the launcher or terminal open. On subsequent runs, with the local replica set already running, `npm.cmd start` starts only the web server.
 
 A fresh local installation uses MongoDB port 27018 and the data directory `D:\ADBMS\mongo-data` on Windows. The launcher detects common MongoDB installation locations. For a custom install, set `MONGODB_EXECUTABLE` to the full `mongod.exe` path in the launch terminal. Existing `backend/.env` values are kept. For a different MongoDB instance or Atlas, set `MONGODB_URI`, `MONGODB_DB`, and `DEMO_PASSWORD` in that file before running setup. The manual commands are `npm.cmd run mongo:init` for a local replica set, `npm.cmd run seed`, and `npm.cmd start` from `backend/`.
 

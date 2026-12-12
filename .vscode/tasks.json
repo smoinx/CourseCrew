@@ -2,22 +2,16 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "CourseCrew: Install dependencies",
-      "type": "shell",
-      "command": "npm",
-      "windows": { "command": "npm.cmd" },
-      "args": ["ci", "--prefer-offline", "--no-audit", "--no-fund"],
-      "options": { "cwd": "${workspaceFolder}/backend" },
-      "problemMatcher": []
-    },
-    {
       "label": "CourseCrew: Set up MongoDB",
-      "type": "shell",
-      "command": "npm",
-      "windows": { "command": "npm.cmd" },
-      "args": ["run", "setup"],
-      "options": { "cwd": "${workspaceFolder}/backend" },
-      "dependsOn": ["CourseCrew: Install dependencies"],
+      "type": "process",
+      "command": "node",
+      "args": [
+        "scripts/local-setup.js",
+        "--setup-only"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/backend"
+      },
       "problemMatcher": []
     }
   ]

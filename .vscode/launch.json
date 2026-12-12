@@ -6,15 +6,20 @@
       "type": "node",
       "request": "launch",
       "cwd": "${workspaceFolder}/backend",
-      "program": "${workspaceFolder}/backend/server.js",
-      "runtimeArgs": ["--env-file=.env"],
-      "preLaunchTask": "CourseCrew: Set up MongoDB",
-      "skipFiles": ["<node_internals>/**"],
+      "program": "${workspaceFolder}/backend/scripts/local-setup.js",
+      "skipFiles": [
+        "<node_internals>/**"
+      ],
       "serverReadyAction": {
         "pattern": "CourseCrew listening on port (\\d+)",
         "uriFormat": "http://127.0.0.1:%s",
         "action": "openExternally"
-      }
+      },
+      "args": [
+        "--debug"
+      ],
+      "autoAttachChildProcesses": false,
+      "console": "internalConsole"
     }
   ]
 }

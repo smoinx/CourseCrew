@@ -4,12 +4,12 @@ import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { createConnection } from 'node:net';
 import { resolve, join, delimiter } from 'node:path';
 import { setTimeout } from 'node:timers/promises';
-import { MongoClient } from 'mongodb';
 
 const windows = process.platform === 'win32';
 const setupOnly = process.argv.includes('--setup-only');
-const mongoPort = 27018;
-const defaultUri = 'mongodb://127.0.0.1:' + mongoPort + '/?directConnection=true&replicaSet=rs0';
+const debugLaunch = process.argv.includes('--debug');
+const defaultMongoPort = 27018;
+const defaultUri = 'mongodb://127.0.0.1:' + defaultMongoPort + '/?directConnection=true&replicaSet=rs0';
 
 function loadLocalSettings() {
   if (!existsSync('.env')) {
@@ -27,16 +27,24 @@ function loadLocalSettings() {
   if (!process.env.DEMO_PASSWORD) throw new Error('Set DEMO_PASSWORD in backend/.env.');
 }
 
+function localMongoPort(uri) {
+  if (!/^mongodb:\/\/(127\.0\.0\.1|localhost):\d+\//.test(uri || '')) return;
+  const address = new URL(uri);
+  if (address.searchParams.get('replicaSet') === 'rs0' && address.searchParams.get('directConnection') === 'true') {
+    return Number(address.port);
+  }
+}
+
+const [major, minor] = process.versions.node.split('.').map(Number);
+if (major < 22 || (major === 22 && minor < 9)) {
+  throw new Error('CourseCrew requires Node.js 22.9 or newer.');
+}
 loadLocalSettings();
 const mongoUri = process.env.MONGODB_URI;
-const usesLocalMongo = mongoUri === defaultUri ||
-  mongoUri === 'mongodb://127.0.0.1:' + mongoPort + '/?replicaSet=rs0&directConnection=true';
+const mongoPort = localMongoPort(mongoUri);
 const directUri = 'mongodb://127.0.0.1:' + mongoPort + '/?directConnection=true';
-const appPort = Number(process.env.PORT || 3000);
 const database = process.env.MONGODB_DB || 'assignment_lab';
-const url = 'http://127.0.0.1:' + appPort;
 const dataDir = resolve(process.env.MONGODB_DATA_DIR || (windows ? 'D:/ADBMS/mongo-data' : '../database/data'));
-const env = { ...process.env };
 
 function pathToExecutable(name) {
   return (process.env.PATH || '').split(delimiter).filter(Boolean)
@@ -98,16 +106,22 @@ function exitCode(child) {
 }
 
 async function runScript(name) {
-  const code = await exitCode(spawn(process.execPath, [name], { env, stdio: 'inherit' }));
+  const code = await exitCode(spawn(process.execPath, [name], { stdio: 'inherit' }));
   if (code) throw new Error(name + ' failed. See the output above.');
 }
 
 async function checkRunningMongo() {
+  const { MongoClient } = await import('mongodb');
   const client = new MongoClient(directUri, { serverSelectionTimeoutMS: 2000 });
   try {
-    const hello = await client.db('admin').command({ hello: 1 });
-    if (hello.setName === 'rs0' && hello.isWritablePrimary) return;
-    throw new Error('MongoDB on port ' + mongoPort + ' is not a writable rs0 replica set.');
+    const deadline = Date.now() + 15000;
+    while (Date.now() < deadline) {
+      const hello = await client.db('admin').command({ hello: 1 });
+      if (hello.setName !== 'rs0') throw new Error('The running service is not the CourseCrew replica set (rs0).');
+      if (hello.isWritablePrimary) return;
+      await setTimeout(300);
+    }
+    throw new Error('The rs0 replica set did not elect a primary in time.');
   } catch (error) {
     throw new Error('Port ' + mongoPort + ' is already in use. ' + error.message);
   } finally {
@@ -149,50 +163,38 @@ function openWindowsApp(executable, args) {
   app.unref();
 }
 
-function openPreview() {
+function openPreview(port) {
+  const url = 'http://127.0.0.1:' + port;
   console.log('CourseCrew:', url);
   console.log('Compass database:', database);
   if (!windows) return;
-  openWindowsApp('rundll32.exe', ['url.dll,FileProtocolHandler', url]);
+  if (!debugLaunch) openWindowsApp('rundll32.exe', ['url.dll,FileProtocolHandler', url]);
   const compass = compassExecutable();
   if (compass) openWindowsApp(compass, [mongoUri]);
   else console.log('Open MongoDB Compass and use the MONGODB_URI from backend/.env.');
 }
 
-async function waitForServer(isStopped) {
-  const deadline = Date.now() + 10000;
-  while (!isStopped() && Date.now() < deadline) {
-    try {
-      const health = await fetch(url + '/api/health', { signal: AbortSignal.timeout(700) });
-      if (health.ok && (await health.json()).database === database) return;
-    } catch {
-      // Retry while the HTTP listener starts.
-    }
-    await setTimeout(250);
-  }
-  throw new Error('CourseCrew did not report a healthy MongoDB connection.');
-}
-
-async function startCourseCrew() {
-  const server = spawn(process.execPath, ['server.js'], { env, stdio: 'inherit' });
-  let serverStopped = false;
-  const stopped = exitCode(server).finally(() => { serverStopped = true; });
-  stopped.catch(() => {});
-  try {
-    await waitForServer(() => serverStopped);
-    openPreview();
-    return await stopped;
-  } finally {
-    if (!serverStopped) server.kill();
-  }
+async function installDependencies() {
+  const needed = ['express', 'mongodb'];
+  if (needed.every(name => existsSync(join('node_modules', name, 'package.json')))) return;
+  console.log('Installing CourseCrew dependencies (first run)…');
+  const args = ['ci', '--prefer-offline', '--no-audit', '--no-fund'];
+  const command = windows ? process.env.ComSpec || 'cmd.exe' : 'npm';
+  const commandArgs = windows ? ['/d', '/c', 'npm.cmd', ...args] : args;
+  const result = await exitCode(spawn(command, commandArgs, { stdio: 'inherit' }));
+  if (result) throw new Error('npm dependency installation failed. See the output above.');
 }
 
 try {
-  if (await listening(appPort)) throw new Error('Port ' + appPort + ' is in use. Stop the older CourseCrew server or change PORT in backend/.env.');
-  if (usesLocalMongo) await prepareMongo();
+  await installDependencies();
+  if (mongoPort) await prepareMongo();
   await runScript('../database/seed/seed.js');
-  if (!setupOnly) process.exitCode = await startCourseCrew();
+  if (!setupOnly) {
+    process.env.COURSECREW_PORT_FALLBACK = '1';
+    const { server } = await import('../server.js');
+    openPreview(server.address().port);
+  }
 } catch (error) {
-  console.error(error.message);
+  console.error('CourseCrew setup:', error.message);
   process.exitCode = 1;
 }

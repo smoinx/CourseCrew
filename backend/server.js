@@ -41,15 +41,44 @@ app.use((error, request, response, next) => {
   response.status(error.status || 500).json({ error: error.status ? error.message : 'The database operation could not be completed.' });
 });
 
-const server = createServer(app);
-server.on('error', async error => {
-  console.error(error.message);
+export const server = createServer(app);
+const host = process.env.HOST || '127.0.0.1';
+const requestedPort = Number(process.env.PORT || 3000);
+
+function listen(port) {
+  return new Promise((resolve, reject) => {
+    const onError = error => {
+      server.off('listening', onListening);
+      reject(error);
+    };
+    const onListening = () => {
+      server.off('error', onError);
+      resolve();
+    };
+    server.once('error', onError);
+    server.once('listening', onListening);
+    server.listen(port, host);
+  });
+}
+
+async function start() {
+  try {
+    await listen(requestedPort);
+  } catch (error) {
+    if (error.code !== 'EADDRINUSE' || process.env.COURSECREW_PORT_FALLBACK !== '1') throw error;
+    console.log('Port', requestedPort, 'is busy. Using a free port.');
+    await listen(0);
+  }
+}
+
+try {
+  await start();
+} catch (error) {
   await client.close();
-  process.exitCode = 1;
-});
-server.listen(Number(process.env.PORT || 3000), process.env.HOST || '127.0.0.1', () => {
-  console.log('CourseCrew listening on port', server.address().port, 'using', db.databaseName);
-});
+  throw error;
+}
+console.log('CourseCrew listening on port', server.address().port, 'using', db.databaseName);
+
 for (const signal of ['SIGINT', 'SIGTERM']) {
   process.on(signal, () => server.close(async () => {
     await client.close();
