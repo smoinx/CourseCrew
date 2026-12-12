@@ -1,0 +1,26 @@
+import { Router } from 'express';
+import { health } from '../controllers/system.js';
+import { listAssignments, createAssignment, updateAssignment } from '../controllers/assignments.js';
+import { listTasks, createTask, updateTask, claim, complete } from '../controllers/tasks.js';
+import { report } from '../controllers/report.js';
+import { validate, rollback, explain } from '../controllers/demo.js';
+import { authenticate, login, logout, me, only } from '../middleware/auth.js';
+
+export const api = Router();
+api.get('/health', health);
+api.post('/login', login);
+api.post('/logout', logout);
+api.use(authenticate);
+api.get('/me', me);
+api.get('/assignments', listAssignments);
+api.post('/assignments', only('teacher'), createAssignment);
+api.patch('/assignments/:id', only('teacher'), updateAssignment);
+api.get('/tasks', listTasks);
+api.post('/tasks', only('teacher'), createTask);
+api.patch('/tasks/:id', only('teacher'), updateTask);
+api.post('/tasks/:id/claim', only('student'), claim);
+api.post('/tasks/:id/complete', only('student'), complete);
+api.get('/report/:id', only('teacher'), report);
+api.post('/demo/validation', only('teacher'), validate);
+api.post('/demo/rollback', only('teacher'), rollback);
+api.post('/demo/explain', only('teacher'), explain);

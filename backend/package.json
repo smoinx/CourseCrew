@@ -1,0 +1,20 @@
+{
+  "name": "coursecrew",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.9"
+  },
+  "scripts": {
+    "start": "node --env-file=.env server.js",
+    "dev": "node scripts/local-setup.js",
+    "setup": "node scripts/local-setup.js --setup-only",
+    "seed": "node --env-file=.env ../database/seed/seed.js",
+    "mongo:init": "node --env-file=.env scripts/init-mongo.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "mongodb": "^6.20.0"
+  }
+}
