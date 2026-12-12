@@ -1,6 +1,7 @@
 import { api } from './api.js';
 import { $, safe, notice } from './ui.js';
 import { renderView } from './views.js';
+import { bindAskTasks } from './ask-tasks.js';
 import { createEditor } from './editor.js';
 
 const state = { user: null, view: 'board', assignments: [], assignmentId: null, page: 1, revision: 0, editor: null };
@@ -73,6 +74,7 @@ async function render() {
     bindControls(selected);
     bindTaskActions(page, data);
     bindDemo();
+    bindAskTasks(page);
   } catch (error) {
     if (revision !== state.revision) return;
     if (error.status === 401) return showLogin();

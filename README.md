@@ -45,3 +45,9 @@ A fresh local installation uses MongoDB port 27018 and the data directory `D:\AD
 | Large data | `database/seed/seed.js`, `database/queries/task-list.js` | **Practice Task Archive** shows 10,000 documents, 20 per page. The API projects only the listed task fields. |
 
 `frontend/js/api.js` contains browser fetch calls. `frontend/js/app.js` coordinates the screens, with view rendering and the form editor in neighboring modules. Express serves this frontend and the API from the same port. Keep the local `.env` file private.
+
+## Bonus demo: Ask My Tasks
+
+Sign in as Ayesha or Bilal and open **My Tasks → Ask My Tasks**. Try “Which in-progress tasks are due this week?”, “What have I completed today?”, or “Mere kaun se tasks overdue hain?” For an easy live demo, claim an open task in an active assignment and ask “Show my in-progress tasks.”
+
+Ask My Tasks uses two small Naive Bayes classifiers trained on English and Roman Urdu examples. The classifiers select a task status and due-date range. The backend builds the MongoDB filter, enforces the signed-in student’s identity and team, excludes the practice archive, and reports the matching tasks. The feature runs offline and requires no API key. Weeks run Monday to Sunday, and an overdue task has a date earlier than today and is unfinished. The panel shows the interpreted filters so you can check how it understood the question.

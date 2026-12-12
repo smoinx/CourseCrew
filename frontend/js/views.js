@@ -1,4 +1,5 @@
 import { safe } from './ui.js';
+import { askTaskPanel } from './ask-tasks.js';
 
 const labels = { open: 'Open', 'in-progress': 'In progress', completed: 'Completed' };
 const dateLabel = value => new Intl.DateTimeFormat('en', {
@@ -78,7 +79,7 @@ function renderDatabaseDemo(page, state, selected, data) {
 
 export function renderView(page, state, selected, data) {
   if (state.view === 'mine') {
-    page.innerHTML = heading('My Tasks', 'See the tasks you claimed and mark finished work complete.') + table(state, data, true, false, false);
+    page.innerHTML = heading('My Tasks', 'See the tasks you claimed and mark finished work complete.') + askTaskPanel() + table(state, data, true, false, false);
     return;
   }
   if (state.view === 'report') return renderReport(page, state, selected, data);
