@@ -1,7 +1,6 @@
 import { api } from './api.js';
 import { $, safe, notice } from './ui.js';
-import { renderView } from './views.js';
-import { bindAskTasks } from './ask-tasks.js';
+import { renderAskAnswer, renderView } from './views.js';
 import { createEditor } from './editor.js';
 
 const state = { user: null, view: 'board', assignments: [], assignmentId: null, page: 1, revision: 0, editor: null };
@@ -111,6 +110,33 @@ function bindTaskActions(page, data) {
       await render();
     });
   }
+}
+
+function localDate(now = new Date()) {
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return now.getFullYear() + '-' + month + '-' + day;
+}
+
+function bindAskTasks(page) {
+  const form = page.querySelector('#ask-task-form');
+  if (!form) return;
+  const output = page.querySelector('#ask-task-result');
+  const submit = form.querySelector('button');
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    submit.disabled = true;
+    output.hidden = false;
+    output.textContent = 'Checking your tasks…';
+    try {
+      const result = await api('/tasks/ask', 'POST', { question: form.elements.question.value, today: localDate() });
+      renderAskAnswer(output, result);
+    } catch (error) {
+      output.textContent = error.message;
+    } finally {
+      submit.disabled = false;
+    }
+  });
 }
 
 function bindDemo() {

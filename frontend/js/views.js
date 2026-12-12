@@ -1,5 +1,4 @@
 import { safe } from './ui.js';
-import { askTaskPanel } from './ask-tasks.js';
 
 const labels = { open: 'Open', 'in-progress': 'In progress', completed: 'Completed' };
 const dateLabel = value => new Intl.DateTimeFormat('en', {
@@ -85,4 +84,38 @@ export function renderView(page, state, selected, data) {
   if (state.view === 'report') return renderReport(page, state, selected, data);
   if (state.view === 'demo') return renderDatabaseDemo(page, state, selected, data);
   renderBoard(page, state, selected, data, state.user.role === 'teacher');
+}
+
+const askFilterLabels = {
+  ...labels, any: 'Any',
+  unfinished: 'Unfinished', today: 'Today', tomorrow: 'Tomorrow',
+  'this-week': 'This week', 'next-week': 'Next week', overdue: 'Overdue'
+};
+
+function askTaskPanel() {
+  return `<section class="panel ask-panel" aria-labelledby="ask-heading">
+    <h2 id="ask-heading">Ask My Tasks</h2>
+    <p>Ask about your assigned tasks in active assignments.</p>
+    <form id="ask-task-form">
+      <label for="task-question">Your question</label>
+      <div class="ask-controls">
+        <input id="task-question" name="question" placeholder="Which in-progress tasks are due this week?" maxlength="280" required>
+        <button class="primary" type="submit">Ask</button>
+      </div>
+    </form>
+    <div id="ask-task-result" role="status" hidden></div>
+  </section>`;
+}
+
+export function renderAskAnswer(output, { total, items, filters }) {
+  const count = total + (total === 1 ? ' matching task' : ' matching tasks');
+  const status = safe(askFilterLabels[filters.status]);
+  const period = safe(askFilterLabels[filters.period]);
+  const rows = items.map(task => {
+    const date = new Date(task.dueDate).toISOString().slice(0, 10);
+    return `<li>${safe(task.title)} <small>${safe(labels[task.status])} · Due ${date}</small></li>`;
+  }).join('');
+  const limited = total > items.length ? `<small>Showing the first ${items.length}.</small>` : '';
+  output.innerHTML = `<p><strong>${count}</strong> · Status ${status} · Dates ${period}</p>
+    ${rows ? '<ul>' + rows + '</ul>' : ''}${limited}`;
 }
