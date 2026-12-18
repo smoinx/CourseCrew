@@ -123,7 +123,13 @@ function bindAskTasks(page) {
   const form = page.querySelector('#ask-task-form');
   if (!form) return;
   const output = page.querySelector('#ask-task-result');
-  const submit = form.querySelector('button');
+  const submit = form.querySelector('[type=submit]');
+  form.querySelector('.ask-examples').addEventListener('click', event => {
+    const prompt = event.target.closest('[data-question]');
+    if (!prompt || submit.disabled) return;
+    form.elements.question.value = prompt.dataset.question;
+    form.requestSubmit();
+  });
   form.addEventListener('submit', async event => {
     event.preventDefault();
     submit.disabled = true;

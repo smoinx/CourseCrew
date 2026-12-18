@@ -42,6 +42,19 @@ function table(state, data, mine, teacher, editable) {
   </section>`;
 }
 
+function taskSummary({ items, total }) {
+  const counts = { open: 0, 'in-progress': 0, completed: 0 };
+  for (const task of items) counts[task.status] += 1;
+  const icons = { open: '○', 'in-progress': '◐', completed: '✓' };
+  const scope = total > items.length ? '<small class="summary-scope">Tasks on this page</small>' : '';
+  const cards = Object.entries(labels).map(([status, label]) => `
+    <div class="status-card ${status}">
+      <span class="status-icon" aria-hidden="true">${icons[status]}</span>
+      <span class="status-card-copy"><strong>${counts[status]}</strong><span>${label}</span></span>
+    </div>`).join('');
+  return `<section class="task-summary" aria-label="Task status summary">${scope}<div class="status-grid">${cards}</div></section>`;
+}
+
 function renderBoard(page, state, selected, data, teacher) {
   page.innerHTML = heading('Assignments', teacher ? 'Create coursework and manage assignments for your team.' : 'Find your team’s assignments and claim an open task.',
     teacher ? '<button id="add-assignment" class="primary">+ New assignment</button>' : '');
@@ -49,7 +62,7 @@ function renderBoard(page, state, selected, data, teacher) {
     page.insertAdjacentHTML('beforeend', `<section class="assignment-panel">
       <div>${assignmentPicker(state)}<p>${safe(selected.description)}</p></div>
       ${teacher && !selected.archived ? '<div class="actions"><button id="edit-assignment">Edit assignment</button><button id="add-task" class="primary">+ New task</button></div>' : ''}
-    </section>` + table(state, data, false, teacher, !selected.archived));
+    </section>` + taskSummary(data) + table(state, data, false, teacher, !selected.archived));
   } else {
     page.insertAdjacentHTML('beforeend', '<section class="panel"><p class="empty">No assignments yet.</p></section>');
   }
@@ -94,13 +107,18 @@ const askFilterLabels = {
 
 function askTaskPanel() {
   return `<section class="panel ask-panel" aria-labelledby="ask-heading">
-    <h2 id="ask-heading">Ask My Tasks</h2>
+    <h2 id="ask-heading"><span aria-hidden="true">✦</span> Ask My Tasks</h2>
     <p>Ask AI about your assigned tasks in active assignments.</p>
     <form id="ask-task-form">
       <label for="task-question">Your question</label>
       <div class="ask-controls">
         <input id="task-question" name="question" placeholder="Which in-progress tasks are due this week?" maxlength="280" required>
         <button class="primary" type="submit">Ask</button>
+      </div>
+      <div class="ask-examples" aria-label="Example questions">
+        <button type="button" data-question="Show my in-progress tasks">In progress</button>
+        <button type="button" data-question="Which tasks are due this week?">Due this week</button>
+        <button type="button" data-question="Show my overdue tasks">Overdue</button>
       </div>
     </form>
     <div id="ask-task-result" role="status" hidden></div>

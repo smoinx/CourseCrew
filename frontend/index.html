@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#20203a">
+  <meta name="theme-color" content="#191721">
   <title>CourseCrew</title>
   <link rel="stylesheet" href="/css/style.css">
   <script type="module" src="/js/app.js"></script>
@@ -11,8 +11,8 @@
 <body>
   <div id="login" class="login-layout" hidden>
     <div class="login-intro">
-      <div class="brand"><span class="brand-mark">▤</span> CourseCrew</div>
-      <div><div class="intro-rule"></div><h1>Coursework,<br> in one place.</h1><p>Manage assignments, claim team tasks, and keep track of what’s due.</p></div>
+      <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span> CourseCrew</div>
+      <div class="login-message"><h1>Coursework,<br> <em>in one place.</em></h1><p>Manage assignments, claim team tasks, and keep track of what’s due.</p></div>
     </div>
     <main class="login-main">
       <form id="login-form" class="login-form">
@@ -37,11 +37,11 @@
 
   <div id="workspace" class="workspace" hidden>
     <aside class="sidebar">
-      <div class="brand"><span class="brand-mark">▤</span> CourseCrew</div>
+      <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span> CourseCrew</div>
       <nav aria-label="Workspace">
         <button data-view="board"><span aria-hidden="true">▦</span> Assignments</button>
         <button data-view="mine"><span aria-hidden="true">◫</span> My Tasks</button>
-        <button id="open-ask-tasks" hidden><span aria-hidden="true">◇</span> Ask My Tasks</button>
+        <button id="open-ask-tasks" hidden><span aria-hidden="true">✦</span> Ask My Tasks</button>
         <button data-view="report"><span aria-hidden="true">▥</span> Reports</button>
         <button data-view="demo"><span aria-hidden="true">◇</span> Database Demo</button>
       </nav>
